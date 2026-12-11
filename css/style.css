@@ -1,0 +1,195 @@
+/* Night-city HUD look. Original styling: no game logos, fonts or artwork. */
+:root {
+  --bg: #0b0f1a;
+  --panel: rgba(10, 14, 26, 0.86);
+  --line: rgba(120, 190, 255, 0.18);
+  --text: #e8f1ff;
+  --muted: #8fa3bf;
+  --event: #ffb627;
+  --task: #2de2e6;
+  --overdue: #ff3864;
+  --now: #b6ff3b;
+  --home: #7cff6b;
+  --accent: #ff4fd8;
+  --font: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
+button, input { font: inherit; }
+
+#map { position: fixed; inset: 0; background: var(--bg); }
+
+/* Tint the dark basemap toward a moody blue-violet night. */
+.leaflet-tile-pane { filter: sepia(0.55) hue-rotate(185deg) saturate(2.1) brightness(0.92) contrast(1.15); }
+.leaflet-container { background: var(--bg); font-family: var(--font); }
+.leaflet-control-attribution { background: rgba(0, 0, 0, 0.55) !important; color: var(--muted) !important; font-size: 10px; }
+.leaflet-control-attribution a { color: #9cc7ff !important; }
+.leaflet-bar a { background: var(--panel); color: var(--text); border-color: var(--line); }
+.leaflet-bar a:hover { background: #18213a; color: var(--text); }
+
+.vignette {
+  position: fixed; inset: 0; pointer-events: none; z-index: 400;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(5, 6, 14, 0.75) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 3px);
+}
+
+/* ---------- Top HUD ---------- */
+.hud-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  display: flex; align-items: center; gap: 12px;
+  padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+  background: linear-gradient(180deg, rgba(6, 8, 16, 0.92), rgba(6, 8, 16, 0));
+}
+.brand { font-weight: 800; font-size: 26px; letter-spacing: 0.12em; font-style: italic; line-height: 1; }
+.brand-main { color: var(--text); text-shadow: 0 0 12px rgba(120, 190, 255, 0.5); }
+.brand-accent { color: var(--accent); text-shadow: 0 0 14px rgba(255, 79, 216, 0.7); }
+.clock { color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; font-size: 14px; }
+.hud-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.hud-btn {
+  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  padding: 7px 12px; border-radius: 2px; cursor: pointer;
+  text-transform: uppercase; letter-spacing: 0.1em; font-size: 14px; font-weight: 600;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  padding-left: 16px; padding-right: 16px;
+}
+.hud-btn:hover { border-color: var(--task); box-shadow: inset 0 0 0 1px var(--task); }
+.hud-btn.primary { background: linear-gradient(90deg, #ff4fd8, #8b5cff); border-color: transparent; color: #fff; }
+.hud-btn.ghost { background: transparent; }
+.hud-btn:focus-visible { outline: 2px solid var(--task); outline-offset: 2px; }
+
+/* ---------- Side panel ---------- */
+.panel {
+  position: fixed; z-index: 900; top: 64px; left: 12px; bottom: 150px; width: 300px;
+  background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(6px);
+  display: flex; flex-direction: column; overflow: hidden;
+  transform: translateX(calc(-100% - 20px)); transition: transform 0.25s ease;
+}
+body.panel-open .panel { transform: none; }
+.panel h2 {
+  margin: 0; padding: 10px 14px; font-size: 16px; letter-spacing: 0.3em; text-transform: uppercase;
+  border-bottom: 1px solid var(--line); color: var(--muted);
+}
+.mission-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+.mission-list .empty { padding: 16px 14px; color: var(--muted); }
+.ml-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+.ml-item:hover, .ml-item:focus-visible { background: rgba(120, 190, 255, 0.08); outline: none; }
+.ml-dot { flex: none; width: 10px; height: 10px; margin-top: 5px; }
+.ml-event .ml-dot { background: var(--event); transform: rotate(45deg); }
+.ml-task .ml-dot { background: var(--task); border-radius: 50%; }
+.ml-overdue .ml-dot { background: var(--overdue); }
+.ml-now .ml-dot { background: var(--now); box-shadow: 0 0 8px var(--now); }
+.ml-done { opacity: 0.5; }
+.ml-title { font-size: 16px; font-weight: 600; }
+.ml-meta { font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
+
+/* ---------- Legend ---------- */
+.legend {
+  position: fixed; z-index: 900; left: 12px; bottom: max(14px, env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: auto auto; gap: 4px 16px;
+  background: var(--panel); border: 1px solid var(--line); padding: 10px 14px;
+  font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;
+}
+.legend label, .legend div, .lg-home { display: flex; align-items: center; gap: 8px; }
+.legend input { accent-color: var(--task); margin: 0; }
+.legend b { color: var(--muted); font-weight: 600; }
+.lg-home { background: none; border: 0; color: var(--text); padding: 0; cursor: pointer; text-transform: uppercase; letter-spacing: 0.08em; font-size: 13px; }
+.lg { display: inline-block; width: 11px; height: 11px; }
+.lg-event { background: var(--event); transform: rotate(45deg); }
+.lg-task { background: var(--task); border-radius: 50%; }
+.lg-overdue { background: var(--overdue); border-radius: 50%; }
+.lg-now { background: var(--now); border-radius: 50%; box-shadow: 0 0 8px var(--now); }
+.lg-default { border: 2px dashed var(--muted); border-radius: 50%; }
+.lg-home-dot { background: var(--home); clip-path: polygon(50% 0, 100% 45%, 85% 45%, 85% 100%, 15% 100%, 15% 45%, 0 45%); }
+
+/* ---------- Markers ---------- */
+.mk-wrap { background: none; border: 0; }
+.mk { position: relative; width: 28px; height: 28px; --c: var(--task); }
+.mk-event { --c: var(--event); }
+.mk-overdue { --c: var(--overdue); }
+.mk-now { --c: var(--now); }
+.mk-home { --c: var(--home); width: 32px; height: 32px; }
+.mk-core {
+  position: absolute; inset: 7px; background: var(--c);
+  box-shadow: 0 0 10px var(--c), 0 0 22px var(--c); border: 2px solid rgba(0, 0, 0, 0.55);
+}
+.mk-event .mk-core { transform: rotate(45deg); inset: 8px; }
+.mk-task .mk-core { border-radius: 50%; }
+.mk-home .mk-core { inset: 6px; border: 0; clip-path: polygon(50% 0, 100% 45%, 85% 45%, 85% 100%, 15% 100%, 15% 45%, 0 45%); }
+.mk-pulse {
+  position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--c); opacity: 0;
+}
+.mk-now .mk-pulse, .mk-overdue .mk-pulse, .mk-home .mk-pulse { animation: pulse 1.8s ease-out infinite; }
+.mk-default .mk-pulse { opacity: 0.8; border-style: dashed; animation: none; }
+.mk-done { opacity: 0.45; filter: grayscale(0.6); }
+@keyframes pulse {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-pulse { animation: none !important; opacity: 0.6; }
+}
+
+/* ---------- Popups & tooltips ---------- */
+.pp-wrap .leaflet-popup-content-wrapper {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 2px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.pp-wrap .leaflet-popup-tip { background: var(--panel); }
+.pp-wrap a.leaflet-popup-close-button { color: var(--muted); }
+.pp { font-family: var(--font); font-size: 14px; }
+.pp-kind { text-transform: uppercase; letter-spacing: 0.15em; font-size: 11px; color: var(--muted); }
+.pp-title { font-size: 20px; font-weight: 700; margin: 2px 0 4px; border-left: 3px solid var(--task); padding-left: 8px; }
+.pp-event .pp-title { border-color: var(--event); }
+.pp-overdue .pp-title { border-color: var(--overdue); }
+.pp-now .pp-title { border-color: var(--now); }
+.pp-when { color: #cfe0ff; }
+.pp-where { margin-top: 4px; }
+.pp-where.dim, .pp-notes { color: var(--muted); }
+.pp-notes { margin-top: 6px; white-space: pre-wrap; font-size: 13px; }
+.pp-link { display: inline-block; margin-top: 8px; color: var(--task); text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; }
+.tt { background: var(--panel); color: var(--text); border: 1px solid var(--line); font-family: var(--font); }
+
+/* ---------- Overlays ---------- */
+.busy, .toast {
+  position: fixed; z-index: 1100; left: 50%; transform: translateX(-50%);
+  background: var(--panel); border: 1px solid var(--line); padding: 8px 16px;
+  letter-spacing: 0.08em; max-width: min(90vw, 520px); text-align: center;
+}
+.busy { top: 70px; color: var(--task); }
+.toast { bottom: 24px; }
+.toast.error { border-color: var(--overdue); color: #ffd0da; }
+
+.welcome { position: fixed; inset: 0; z-index: 1050; display: grid; place-items: center; background: rgba(5, 6, 14, 0.55); }
+.welcome-card { max-width: 440px; margin: 16px; padding: 24px; background: var(--panel); border: 1px solid var(--line); }
+.welcome-card h1 { margin: 0 0 8px; font-size: 30px; font-style: italic; letter-spacing: 0.04em; }
+.welcome-card p { color: var(--muted); font-size: 17px; line-height: 1.4; }
+.welcome-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+.settings { width: min(92vw, 480px); background: var(--panel); color: var(--text); border: 1px solid var(--line); padding: 20px; }
+.settings::backdrop { background: rgba(5, 6, 14, 0.7); }
+.settings h2 { margin: 0 0 12px; letter-spacing: 0.25em; text-transform: uppercase; font-size: 18px; }
+.settings label { display: block; margin-bottom: 12px; }
+.settings input[type="text"], .settings input[type="number"] {
+  display: block; width: 100%; margin-top: 4px; padding: 8px 10px;
+  background: #070a14; color: var(--text); border: 1px solid var(--line);
+}
+.settings input:focus { outline: 1px solid var(--task); }
+.settings small { color: var(--muted); }
+.settings .check { display: flex; gap: 8px; align-items: center; }
+.settings-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.settings-actions .spacer { flex: 1; }
+.privacy { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+
+/* ---------- Phone layout ---------- */
+@media (max-width: 720px) {
+  .hud-top { flex-wrap: wrap; gap: 8px; }
+  .clock { display: none; }
+  .brand { font-size: 22px; }
+  .hud-actions { width: 100%; justify-content: flex-start; }
+  .hud-btn { font-size: 13px; padding: 6px 12px; }
+  .panel { top: 104px; width: calc(100vw - 24px); bottom: 160px; }
+  .legend { font-size: 12px; }
+}

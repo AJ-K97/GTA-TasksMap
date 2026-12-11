@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GTA-TasksMap</title>
+  <meta name="description" content="A night-city style map of your Google Calendar events and Google Tasks.">
+  <meta name="theme-color" content="#0b0f1a">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https://*.basemaps.cartocdn.com; connect-src 'self' https://www.googleapis.com https://tasks.googleapis.com https://nominatim.openstreetmap.org https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="map" aria-label="Map of your events and tasks"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="hud-top">
+    <button id="btn-panel" class="hud-btn" aria-label="Show or hide the list">☰</button>
+    <div class="brand">
+      <span class="brand-main">TASKS</span><span class="brand-accent">MAP</span>
+    </div>
+    <div id="clock" class="clock"></div>
+    <div class="hud-actions">
+      <button id="btn-demo" class="hud-btn ghost">Demo</button>
+      <button id="btn-signin" class="hud-btn primary">Sign in with Google</button>
+      <button id="btn-refresh" class="hud-btn" hidden>Refresh</button>
+      <button id="btn-signout" class="hud-btn ghost" hidden>Sign out</button>
+      <button id="btn-settings" class="hud-btn" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <aside id="panel" class="panel">
+    <h2>Objectives</h2>
+    <ul id="mission-list" class="mission-list"></ul>
+  </aside>
+
+  <section class="legend" aria-label="Legend">
+    <label><input type="checkbox" data-filter="event" checked><span class="lg lg-event"></span>Events <b id="count-event">0</b></label>
+    <label><input type="checkbox" data-filter="task" checked><span class="lg lg-task"></span>Tasks <b id="count-task">0</b></label>
+    <div><span class="lg lg-overdue"></span>Overdue</div>
+    <div><span class="lg lg-now"></span>Happening now</div>
+    <div><span class="lg lg-default"></span>No location</div>
+    <button id="btn-home" class="lg-home"><span class="lg lg-home-dot"></span>Default address</button>
+  </section>
+
+  <div id="busy" class="busy" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <div id="welcome" class="welcome" hidden>
+    <div class="welcome-card">
+      <h1>Your day, on the map</h1>
+      <p>Every Google Calendar event and Google Task becomes a marker. Anything without a location sits at a default address you choose.</p>
+      <div class="welcome-actions">
+        <button id="welcome-setup" class="hud-btn primary">Set up Google sign-in</button>
+        <button id="welcome-demo" class="hud-btn">Look at the demo</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="settings" class="settings">
+    <form id="settings-form" method="dialog">
+      <h2>Settings</h2>
+      <label>Google OAuth client ID
+        <input id="set-client-id" type="text" autocomplete="off" spellcheck="false" placeholder="1234-abc.apps.googleusercontent.com">
+        <small>Create one in Google Cloud Console. See the README.</small>
+      </label>
+      <label>Default address
+        <input id="set-address" type="text" autocomplete="street-address" placeholder="e.g. 1 Example St, Suburb WA 6000">
+        <small>Events and tasks without a location appear here.</small>
+      </label>
+      <label>Days of events to load ahead
+        <input id="set-days" type="number" min="1" max="365" step="1">
+      </label>
+      <label class="check"><input id="set-past" type="checkbox"> Show events that already ended (since yesterday)</label>
+      <label class="check"><input id="set-completed" type="checkbox"> Show completed tasks</label>
+      <div class="settings-actions">
+        <button type="button" id="btn-clear-cache" class="hud-btn ghost">Clear saved place lookups</button>
+        <span class="spacer"></span>
+        <button value="cancel" class="hud-btn ghost" formnovalidate>Cancel</button>
+        <button value="save" class="hud-btn primary">Save</button>
+      </div>
+      <p class="privacy">Everything stays in this browser. The app only reads your calendar and tasks; it never changes them.</p>
+    </form>
+  </dialog>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
