@@ -26,10 +26,10 @@ let filter = { event: true, task: true };
 const map = L.map('map', { zoomControl: false, attributionControl: true, worldCopyJump: true })
   .setView([DEMO_HOME.lat, DEMO_HOME.lng], 11);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  subdomains: 'abcd',
+// Standard OpenStreetMap tiles (no key needed); css/style.css turns them into a night map.
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 }).addTo(map);
 const markerLayer = L.layerGroup().addTo(map);
 

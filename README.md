@@ -125,7 +125,7 @@ npm test     # runs the unit tests with Node's built-in test runner
 npm start    # serves the app at http://localhost:8080
 ```
 
-The page sets a Content Security Policy that only allows Google sign-in, the Google APIs, Nominatim and the map tiles. If you add another service, add its address to the policy in `index.html`.
+The page sets a Content Security Policy that only allows Google sign-in, the Google APIs, Nominatim and the OpenStreetMap tiles. If you add another service, add its address to the policy in `index.html`.
 
 ## Ideas for later
 
@@ -136,4 +136,4 @@ The page sets a Content Security Policy that only allows Google sign-in, the Goo
 
 ## Credits
 
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, map tiles © [CARTO](https://carto.com/attributions), map library [Leaflet](https://leafletjs.com). The visual style is original and uses no artwork, logos or fonts from any game.
+Map data and tiles © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, darkened in the browser with a CSS filter; map library [Leaflet](https://leafletjs.com). The OpenStreetMap tile servers are meant for light, personal use like this; if the app ever gets heavy use, switch to a paid tile provider in `js/app.js`. The visual style is original and uses no artwork, logos or fonts from any game.

@@ -1,6 +1,6 @@
 // Minimal service worker so the app can be installed to a phone's home screen later.
 // It caches the app's own files only. Google and map data always come from the network.
-const CACHE = 'tasksmap-shell-v1';
+const CACHE = 'tasksmap-shell-v2';
 const SHELL = [
   './',
   './index.html',

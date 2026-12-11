@@ -15,13 +15,17 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
 button, input { font: inherit; }
 
 #map { position: fixed; inset: 0; background: var(--bg); }
 
-/* Tint the dark basemap toward a moody blue-violet night. */
-.leaflet-tile-pane { filter: sepia(0.55) hue-rotate(185deg) saturate(2.1) brightness(0.92) contrast(1.15); }
+/* Turn the light OpenStreetMap tiles into a moody blue-violet night map. */
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(1.15)
+    sepia(0.4) hue-rotate(185deg) saturate(1.5) brightness(0.85);
+}
 .leaflet-container { background: var(--bg); font-family: var(--font); }
 .leaflet-control-attribution { background: rgba(0, 0, 0, 0.55) !important; color: var(--muted) !important; font-size: 10px; }
 .leaflet-control-attribution a { color: #9cc7ff !important; }
