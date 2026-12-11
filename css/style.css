@@ -196,4 +196,5 @@ body.panel-open .panel { transform: none; }
   .hud-btn { font-size: 13px; padding: 6px 12px; }
   .panel { top: 104px; width: calc(100vw - 24px); bottom: 160px; }
   .legend { font-size: 12px; }
+  .toast { bottom: 110px; }
 }
