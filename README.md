@@ -4,6 +4,8 @@ A night-city style map of everything on your plate. Every **Google Calendar even
 
 It's a web app first, so it works on a computer and on a phone, and it's set up to be installed to a phone's home screen later (it already has a web app manifest and a service worker).
 
+**Live app:** <https://aj-k97.github.io/GTA-TasksMap/> (once GitHub Pages is switched on, see below). Press **Demo** to look around without signing in.
+
 - 🟨 **Events** are amber diamonds. Events happening right now pulse green.
 - 🟦 **Tasks** are cyan circles. Overdue tasks turn red and pulse.
 - ⭕ A **dashed ring** means the item had no location and is shown at your default address.
@@ -12,7 +14,17 @@ It's a web app first, so it works on a computer and on a phone, and it's set up 
 
 Everything runs in your browser. There is no server and no database: the app reads your calendar and tasks with read-only permission, and your settings stay in your browser's local storage.
 
-## Try it in one minute (demo, no Google account needed)
+## Put it online with GitHub Pages (works from a phone)
+
+The app is plain files with no build step, so GitHub Pages can serve it straight from the `main` branch. On a free GitHub plan the repository has to be public first. Both steps work in a phone browser at github.com (the GitHub mobile app doesn't show these settings):
+
+1. Open <https://github.com/AJ-K97/GTA-TasksMap/settings>, scroll to the bottom (**Danger Zone**), tap **Change visibility → Change to public**, and confirm.
+2. Open <https://github.com/AJ-K97/GTA-TasksMap/settings/pages>. Under **Build and deployment**, set **Source** to **Deploy from a branch**, then pick branch **main** and folder **/ (root)**, and tap **Save**.
+3. Wait a minute or two, then open <https://aj-k97.github.io/GTA-TasksMap/>. The Actions tab shows a "pages build and deployment" run while it publishes.
+
+Every push to `main` updates the live site automatically. The repo has no secrets in it: your Google client ID and default address are typed into the app's Settings and stay in your browser.
+
+## Run it on a computer instead
 
 You need [Node.js](https://nodejs.org) 18 or newer. There are no packages to install.
 
@@ -28,6 +40,8 @@ Open <http://localhost:8080> and press **Demo**. The demo uses made-up places ar
 
 Google only lets an app read your calendar if you register it. This takes about 10 minutes, once. You don't need a credit card, and you don't need an API key.
 
+All of these steps work in a phone browser. Google Cloud Console is cramped on a phone, so if a menu is hard to find, turn on **Desktop site** in your browser's menu (Chrome: ⋮ → Desktop site; Safari: **aA** → Request Desktop Website).
+
 1. **Create a Google Cloud project.** Go to <https://console.cloud.google.com/projectcreate>, name it something like `TasksMap`, and create it.
 2. **Turn on the two APIs.** In that project, open **APIs & Services → Library**, then search for and enable:
    - **Google Calendar API**
@@ -39,10 +53,10 @@ Google only lets an app read your calendar if you register it. This takes about 
    - Scopes: you can add `.../auth/calendar.readonly` and `.../auth/tasks.readonly`, or skip this; the app asks for them when you sign in.
 4. **Create the OAuth client ID.** Open **APIs & Services → Credentials → Create credentials → OAuth client ID** (or **Google Auth Platform → Clients → Create client**).
    - Application type: **Web application**.
-   - **Authorized JavaScript origins**: add `http://localhost:8080`. Later, add the address where you host the app too, for example `https://tasksmap.example.com`.
+   - **Authorized JavaScript origins**: add `https://aj-k97.github.io` (the GitHub Pages address, without the `/GTA-TasksMap/` part, because an origin is only the start of the address). If you also run it on a computer, add `http://localhost:8080` too.
    - No redirect URI is needed.
    - Copy the **Client ID** (it ends in `.apps.googleusercontent.com`).
-5. **Paste it into the app.** Run `npm start`, open <http://localhost:8080>, press **⚙ Settings**, paste the client ID, type your default address, and save.
+5. **Paste it into the app.** Open <https://aj-k97.github.io/GTA-TasksMap/>, press **⚙ Settings**, paste the client ID, type your default address, and save. Settings are kept per browser, so do this once on each device you use.
 6. Press **Sign in with Google**. Because the app is in Testing mode, Google shows a "Google hasn't verified this app" screen; that's expected for your own private app. Press **Continue** and allow both permissions.
 
 The client ID is not a secret, but it's tied to your Google Cloud project, so the repo doesn't contain one. If you'd rather not type it into Settings on every device, copy `js/config.example.js` to `js/config.js` and fill it in. `js/config.js` is in `.gitignore`, so it won't be committed.
@@ -81,7 +95,9 @@ Only calendars that are ticked as visible in Google Calendar (plus your main one
 
 ## Hosting it somewhere
 
-It's plain static files, so any static host works: Netlify, Cloudflare Pages, Vercel, or GitHub Pages. GitHub Pages needs a public repository unless you have a paid GitHub plan. Wherever you host it, add that `https://` address to **Authorized JavaScript origins** in your OAuth client. Hosting on `https` also makes it installable on a phone (**Add to Home Screen**).
+This repo is set up for GitHub Pages (see above), but it's plain static files, so any static host works, such as Netlify, Cloudflare Pages or Vercel. Wherever you host it, add that `https://` origin to **Authorized JavaScript origins** in your OAuth client.
+
+To keep it on your phone's home screen, open the live address and use **Add to Home Screen** (Safari: Share button; Chrome: ⋮ menu). It then opens full screen like an app.
 
 ## Project layout
 
