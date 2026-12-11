@@ -1,6 +1,6 @@
 // Minimal service worker so the app can be installed to a phone's home screen later.
 // It caches the app's own files only. Google and map data always come from the network.
-const CACHE = 'tasksmap-shell-v2';
+const CACHE = 'tasksmap-shell-v3';
 const SHELL = [
   './',
   './index.html',
@@ -31,11 +31,13 @@ self.addEventListener('activate', (event) => {
 });
 
 // Network first for our own files, falling back to the cache when offline.
+// 'no-cache' asks the server whether a file changed, so a new version shows up on the
+// next load instead of after GitHub Pages' 10-minute browser cache runs out.
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((res) => {
         const copy = res.clone();
         if (res.ok) caches.open(CACHE).then((c) => c.put(event.request, copy));
